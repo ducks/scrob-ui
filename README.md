@@ -174,3 +174,45 @@ At 320px/360px and desktop widths, check both themes and keyboard access.
 
 The signed-in page is `/scrobservations/`, including after login or reload.
 Shared links use `/scrobservations/<token>`; the old `/rewind/` route is removed.
+
+### Social previews and page metadata
+
+`src/lib/metadata.js` is the single source for document titles, descriptions,
+Open Graph and Twitter cards. `VITE_SITE_URL` sets the public UI origin at build
+time (default `https://ui.scrob.jakegoldsborough.com`); it is independent of
+`VITE_API_URL`. Use an origin with no credentials, path or query string.
+
+The Vite plugin emits crawler-readable HTML without needing JavaScript:
+
+- `index.html`: Scrob branding and canonical home URL.
+- `scrobservations/index.html`: Scrobservations branding and canonical page URL.
+- `scrobservations/shared.html`: generic Scrobservations card, no canonical/og:url,
+  noindex/nofollow/noarchive, and no token, username or listening history.
+- `profile.html`: generic Scrob metadata with no canonical or personal data.
+
+The companion `pond-nix` Caddy change serves these shells for direct routes.
+Deploy both changes together; older generic SPA fallbacks cannot provide
+route-specific metadata to bots. Other hosts should route the exact
+`/scrobservations/` landing page to its index, token URLs to the shared shell,
+and missing profile paths to `profile.html`. Preserve existing static assets.
+Vite's development server transforms metadata for the requested path; a plain
+static preview server may need these same fallback rules for token URLs.
+
+Shared pages intentionally omit `og:url` rather than identify the snapshot as the
+private landing page. Preview bots can use the requested URL. Metadata does not
+validate a share token or fetch a snapshot: disabled and unknown shares still
+have a generic branded preview, but the app displays the API's unavailable
+message. Revocation blocks data retrieval; it cannot recall third-party previews.
+No metadata contains listening details, even for enabled public links. Referrers
+are disabled for all pages. No social handles or tracking integrations are added.
+
+Cards are local 1200×630 PNGs with editable SVG sources in `public/social`.
+Regenerate with `rsvg-convert -o public/social/scrobservations.png
+public/social/scrobservations.svg` (one command), and likewise for `scrob`.
+Use DejaVu Sans for matching typography. Generate the touch icon with
+`rsvg-convert -w 180 -h 180 -o public/apple-touch-icon.png public/favicon.svg`.
+These tools are only needed when editing artwork; builds ship committed PNGs.
+
+Run `npm test` and `npm run check:metadata`. The latter verifies actual built
+HTML, unique metadata, privacy defaults, app asset paths, and PNG dimensions.
+Release CI runs both. Protocol reference: https://ogp.me/ .

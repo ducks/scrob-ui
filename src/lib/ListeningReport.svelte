@@ -52,13 +52,7 @@
   onDestroy(() => { requestId++; controller?.abort(); });
 </script>
 
-<svelte:head>
-  <title>Scrobservations · Scrob</title>
-  {#if sharedToken}
-    <meta name="robots" content="noindex, nofollow, noarchive" />
-    <meta name="referrer" content="no-referrer" />
-  {/if}
-</svelte:head>
+
 
 <section class="report" aria-labelledby="report-title">
   <div class="intro">
@@ -157,7 +151,7 @@
           </section>
         {/each}
       </div>
-      <p class="footnote">Your history, as recorded by Scrob. Rankings use exact artist and track names. Only you can access this report.</p>
+      <p class="footnote">Your history, as recorded by Scrob. Rankings use exact artist and track names. {sharedToken ? "Shared by its owner as a saved snapshot." : "Private unless you enable a public link."}</p>
     {/if}
   {/if}
 </section>
@@ -169,7 +163,7 @@
   h2 { font-size: clamp(2rem, 8vw, 5.5rem); line-height: 1; letter-spacing: -.06em; margin: .5rem 0 1rem; }
   .intro p:last-child, .coverage, .period, .footnote { color: var(--text-secondary); }
   .period { font-size: .85rem; }
-  .hero { padding: clamp(1.5rem, 4vw, 3rem); border-radius: 16px; background: var(--text-primary); color: var(--bg-primary); overflow-wrap: anywhere; }
+  .hero { padding: clamp(1.5rem, 4vw, 3rem); border-radius: 16px; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); overflow-wrap: anywhere; }
   .play-total { font-size: clamp(3.5rem, 10vw, 7rem); font-weight: 800; line-height: 1.05; letter-spacing: -.06em; margin: 1.5rem 0; }
   .play-total span { display: block; font-size: clamp(1.5rem, 4vw, 2.8rem); letter-spacing: -.03em; }
   .favorite { font-size: 1.1rem; max-width: 42rem; }
