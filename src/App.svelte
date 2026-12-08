@@ -9,6 +9,7 @@
   import { auth } from './lib/auth.js';
   import { theme } from './lib/theme.js';
 
+  import { updateMetadata } from './lib/metadata.js';
   import { parseRoute } from './lib/routes.js';
 
   let currentView = 'recent';
@@ -24,6 +25,7 @@
 
   function updateRoute() {
     route = parseRoute(window.location.pathname);
+    updateMetadata(window.location.pathname, import.meta.env.VITE_SITE_URL);
     currentView = route.view || window.history.state?.view || 'recent';
   }
 
@@ -51,7 +53,7 @@
 
 {#if route.type === 'shared-report'}
   <main>
-    <header><div class="header-content"><a href="/">Scrob</a><ThemeToggle /></div></header>
+    <header><div class="header-content"><a class="brand-link" href="/" aria-label="Scrob home">Scrob</a><ThemeToggle /></div></header>
     <div class="content">{#key route.token}<ListeningReport sharedToken={route.token} />{/key}</div>
   </main>
 {:else if route.type === 'profile'}
@@ -137,6 +139,10 @@
     align-items: center;
     margin-bottom: 1.5rem;
   }
+
+  .brand-link { font-size: 2.5rem; font-weight: 700; color: var(--header-text); text-decoration: none; }
+  .brand-link:hover { color: var(--header-text); text-decoration: underline; text-underline-offset: .2em; }
+  .brand-link:focus-visible { outline: 2px solid var(--header-text); outline-offset: 6px; border-radius: 2px; }
 
   h1 {
     margin: 0;

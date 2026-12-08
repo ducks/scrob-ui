@@ -26,10 +26,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test
+        run: npm test
+
       - name: Build
         env:
           VITE_API_URL: https://scrob.jakegoldsborough.com
-        run: npm run build
+        run: npm run check:metadata
 
       - name: Create release archive
         run: |
