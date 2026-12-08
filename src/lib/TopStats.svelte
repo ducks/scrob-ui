@@ -82,7 +82,7 @@
   .top-stats {
     max-width: 100rem;
     margin: 0 auto;
-    padding: 0 2rem;
+    padding: 0;
   }
 
   .loading, .error {
@@ -99,7 +99,7 @@
 
   .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(25rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
     gap: 2rem;
   }
 

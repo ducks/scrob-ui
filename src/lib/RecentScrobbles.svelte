@@ -49,7 +49,7 @@
   .recent-scrobbles {
     max-width: 87.5rem;
     margin: 0 auto;
-    padding: 0 2rem;
+    padding: 0;
   }
 
   h2 {
@@ -121,5 +121,10 @@
     color: var(--text-tertiary);
     white-space: nowrap;
     margin-left: 1rem;
+  }
+  .track-info { min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 520px) {
+    .scrobble-item { align-items: start; flex-direction: column; gap: .5rem; }
+    .timestamp { margin-left: 0; }
   }
 </style>
