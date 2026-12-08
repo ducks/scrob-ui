@@ -20,7 +20,8 @@ async function fetchAPI(endpoint, options = {}) {
   });
 
   if (!response.ok) {
-    throw new Error(`API Error: ${response.statusText}`);
+    const body = await response.json().catch(() => null);
+    throw new Error(body?.error || `API Error: ${response.status} ${response.statusText}`);
   }
 
   return response.json();
@@ -74,4 +75,27 @@ export async function getPublicTopTracks(username, limit = 10) {
 
 export async function getPublicTopAlbums(username, limit = 10) {
   return fetchPublicAPI(`/users/${username}/top/albums?limit=${limit}`);
+}
+
+export async function getListeningReport(start, end, signal) {
+  const query = new URLSearchParams({ start, end });
+  return fetchAPI(`/report?${query}`, { signal });
+}
+
+export function getRewindShare(year) {
+  return fetchAPI(`/rewind-shares/year/${year}`);
+}
+export function publishRewindShare(year, report) {
+  return fetchAPI(`/rewind-shares/year/${year}`, { method: 'PUT', body: JSON.stringify(report) });
+}
+export function revokeRewindShare(year) {
+  return fetchAPI(`/rewind-shares/year/${year}`, { method: 'DELETE' });
+}
+export async function getSharedRewind(token, signal) {
+  const response = await fetch(`${API_URL}/rewind-shares/public/${encodeURIComponent(token)}`, {
+    signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+  });
+  if (!response.ok) throw new Error(response.status === 404
+    ? 'This Rewind link is unavailable.' : 'Unable to load this Rewind.');
+  return response.json();
 }

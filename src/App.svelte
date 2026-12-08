@@ -3,6 +3,7 @@
   import Login from './lib/Login.svelte';
   import PublicProfile from './lib/PublicProfile.svelte';
   import RecentScrobbles from './lib/RecentScrobbles.svelte';
+  import ListeningReport from './lib/ListeningReport.svelte';
   import TopStats from './lib/TopStats.svelte';
   import ThemeToggle from './lib/ThemeToggle.svelte';
   import { auth } from './lib/auth.js';
@@ -22,6 +23,12 @@
   function updateRoute() {
     const path = window.location.pathname;
 
+    const shared = path.match(/^\/rewind\/([a-f0-9]{64})\/?$/);
+    if (shared) {
+      route = { type: 'rewind', token: shared[1] };
+      return;
+    }
+
     // Check if viewing a public profile (/username or /users/username)
     const match = path.match(/^\/(?:users\/)?([^\/]+)$/);
     if (match && match[1] !== '') {
@@ -34,6 +41,7 @@
   function handleLogin(event) {
     const { token, username } = event.detail;
     auth.login(token, username);
+    currentView = 'recent';
     // Navigate to home after login
     window.history.pushState({}, '', '/');
     updateRoute();
@@ -41,12 +49,18 @@
 
   function handleLogout() {
     auth.logout();
+    currentView = 'recent';
     window.history.pushState({}, '', '/');
     updateRoute();
   }
 </script>
 
-{#if route.type === 'profile'}
+{#if route.type === 'rewind'}
+  <main>
+    <header><div class="header-content"><a href="/">Scrob</a><ThemeToggle /></div></header>
+    <div class="content">{#key route.token}<ListeningReport sharedToken={route.token} />{/key}</div>
+  </main>
+{:else if route.type === 'profile'}
   <PublicProfile username={route.username} />
 {:else if $auth.isAuthenticated}
   <main>
@@ -63,25 +77,34 @@
         </div>
       </div>
 
-      <nav>
+      <nav aria-label="Your listening">
         <button
           class:active={currentView === 'recent'}
+          aria-current={currentView === 'recent' ? 'page' : undefined}
           on:click={() => currentView = 'recent'}
         >
           Recent
         </button>
         <button
           class:active={currentView === 'stats'}
+          aria-current={currentView === 'stats' ? 'page' : undefined}
           on:click={() => currentView = 'stats'}
         >
           Stats
         </button>
+        <button
+          class:active={currentView === 'report'}
+          aria-current={currentView === 'report' ? 'page' : undefined}
+          on:click={() => currentView = 'report'}
+        >Scrobservations</button>
       </nav>
     </header>
 
     <div class="content">
       {#if currentView === 'recent'}
         <RecentScrobbles />
+      {:else if currentView === 'report'}
+        <ListeningReport />
       {:else}
         <TopStats />
       {/if}
@@ -128,9 +151,6 @@
     color: var(--header-text);
   }
 
-  h1 .icon {
-    color: var(--accent-blue);
-  }
 
   .tagline {
     margin: 0.5rem 0 0;
@@ -198,6 +218,13 @@
   }
 
   .content {
-    padding: 3rem 2rem;
+    padding: 2rem clamp(1rem, 4vw, 3rem);
+  }
+  @media (max-width: 600px) {
+    header { padding: 1.25rem 1rem; }
+    .header-content { flex-wrap: wrap; gap: 1rem; }
+    .user-info { flex-wrap: wrap; gap: .75rem; }
+    nav { gap: .5rem; flex-wrap: wrap; }
+    nav button { padding: .65rem 1rem; flex: 1; }
   }
 </style>
