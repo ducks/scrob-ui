@@ -9,6 +9,8 @@
   import { auth } from './lib/auth.js';
   import { theme } from './lib/theme.js';
 
+  import { parseRoute } from './lib/routes.js';
+
   let currentView = 'recent';
   let route = { type: 'home' };
 
@@ -21,29 +23,21 @@
   });
 
   function updateRoute() {
-    const path = window.location.pathname;
+    route = parseRoute(window.location.pathname);
+    currentView = route.view || window.history.state?.view || 'recent';
+  }
 
-    const shared = path.match(/^\/rewind\/([a-f0-9]{64})\/?$/);
-    if (shared) {
-      route = { type: 'rewind', token: shared[1] };
-      return;
-    }
-
-    // Check if viewing a public profile (/username or /users/username)
-    const match = path.match(/^\/(?:users\/)?([^\/]+)$/);
-    if (match && match[1] !== '') {
-      route = { type: 'profile', username: match[1] };
-    } else {
-      route = { type: 'home' };
-    }
+  function selectView(view) {
+    if (view === currentView) return;
+    window.history.pushState({ view }, '', view === 'report' ? '/scrobservations/' : '/');
+    updateRoute();
   }
 
   function handleLogin(event) {
     const { token, username } = event.detail;
     auth.login(token, username);
-    currentView = 'recent';
-    // Navigate to home after login
-    window.history.pushState({}, '', '/');
+    // Preserve a direct visit to Scrobservations through authentication.
+    if (route.view !== 'report') window.history.pushState({}, '', '/');
     updateRoute();
   }
 
@@ -55,7 +49,7 @@
   }
 </script>
 
-{#if route.type === 'rewind'}
+{#if route.type === 'shared-report'}
   <main>
     <header><div class="header-content"><a href="/">Scrob</a><ThemeToggle /></div></header>
     <div class="content">{#key route.token}<ListeningReport sharedToken={route.token} />{/key}</div>
@@ -81,21 +75,21 @@
         <button
           class:active={currentView === 'recent'}
           aria-current={currentView === 'recent' ? 'page' : undefined}
-          on:click={() => currentView = 'recent'}
+          on:click={() => selectView('recent')}
         >
           Recent
         </button>
         <button
           class:active={currentView === 'stats'}
           aria-current={currentView === 'stats' ? 'page' : undefined}
-          on:click={() => currentView = 'stats'}
+          on:click={() => selectView('stats')}
         >
           Stats
         </button>
         <button
           class:active={currentView === 'report'}
           aria-current={currentView === 'report' ? 'page' : undefined}
-          on:click={() => currentView = 'report'}
+          on:click={() => selectView('report')}
         >Scrobservations</button>
       </nav>
     </header>

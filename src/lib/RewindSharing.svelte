@@ -8,7 +8,7 @@
   let busy = false;
   let error = '';
   let copied = false;
-  $: url = share?.enabled ? `${window.location.origin}/rewind/${share.token}` : '';
+  $: url = share?.enabled ? `${window.location.origin}/scrobservations/${share.token}` : '';
 
   async function check() {
     busy = true;
