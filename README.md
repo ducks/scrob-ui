@@ -151,7 +151,7 @@ wasn't recorded in Scrob. Everything still loads through the one report request.
 
 The **Public link** switch is off by default, independently of profile privacy.
 Enabling it saves the typed report already loaded in the browser. Anyone with
-its unguessable `/rewind/<token>` URL can read that saved snapshot without an
+its unguessable `/scrobservations/<token>` URL can read that saved snapshot without an
 account. The public page uses the same presentation as the private report,
 without owner controls or account identity.
 
@@ -162,7 +162,7 @@ Switching off deletes the snapshot; re-enabling creates a new URL. Previously
 saved copies cannot be recalled. Share links should be treated as bearer secrets.
 
 Deploy backend migration `004_rewind_shares.sql` with the UI. Configure the SPA
-host to serve `index.html` for `/rewind/*` (as for public profile deep links).
+host to serve `index.html` for `/scrobservations/*` (as for public profile deep links).
 The API returns `Cache-Control: no-store` for sharing routes; reverse proxies
 must honor it. Shared pages suppress indexing and referrers. No external fonts,
 analytics, or other runtime services are added.
@@ -171,3 +171,6 @@ Browser verification: enable sharing, copy/open the URL without authentication,
 verify that only `/rewind-shares/public/<token>` is requested, explicitly refresh,
 then disable sharing and reload the public page to verify it is unavailable.
 At 320px/360px and desktop widths, check both themes and keyboard access.
+
+The signed-in page is `/scrobservations/`, including after login or reload.
+Shared links use `/scrobservations/<token>`; the old `/rewind/` route is removed.
