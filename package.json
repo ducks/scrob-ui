@@ -1,7 +1,7 @@
 {
   "name": "scrob-ui",
   "private": true,
-  "version": "20261208.0.0",
+  "version": "20261208.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
